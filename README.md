@@ -29,15 +29,9 @@ Pulsación corta: consulta el clima, o en demo alterna la lluvia. Pulsación lar
 
 ## Ver la página
 
-Hace falta un servidor estático, no alcanza con abrir el archivo suelto, porque el navegador bloquea el módulo de la página en `file://`.
+## Ver la página
 
-```bash
-python3 -m http.server 4178
-```
-
-Abrí `http://127.0.0.1:4178`. **Pedir consulta** publica un evento real. **Marcar lluvia** publica un evento de demo. El gancho y la playlist cambian cuando llega un comando al tópico de comandos.
-
-Para GitHub Pages, la página ya tiene `index.html` en la raíz y las rutas en minúsculas.
+Abrí `index.html` con doble clic. **Pedir consulta** publica un evento real. **Marcar lluvia** publica un evento de demo. El gancho y la playlist cambian cuando llega un comando al tópico de comandos.
 
 ## n8n
 
