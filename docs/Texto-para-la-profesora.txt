@@ -1,0 +1,5 @@
+Proyecto elegido: Armario inteligente
+
+Elegí el proyecto del armario inteligente. Lo voy a simular en Wokwi con un ESP32 que se conecta a internet por wifi y consulta en tiempo real el clima de Buenos Aires a través de una API (Open-Meteo). Según la temperatura y si llueve, el sistema decide qué prenda conviene usar: prende el LED del gancho de esa prenda y muestra la temperatura y la sugerencia en una pantalla. Además tiene un botón para actualizar la consulta y un potenciómetro para simular distintas temperaturas en la demo. Más adelante se podría sumar un panel web o tags RFID para saber qué prendas están colgadas.
+
+Referencia: https://www.instagram.com/reel/Dd64MRHMMeA/ (@elifandcode)

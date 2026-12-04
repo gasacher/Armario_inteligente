@@ -1,0 +1,405 @@
+{
+  "version": 1,
+  "author": "Gabriela Sacher",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-esp32-devkit-v1",
+      "id": "esp",
+      "top": 80.3,
+      "left": 52.6,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-lcd1602",
+      "id": "lcd1",
+      "top": -28.4,
+      "left": 235.2,
+      "attrs": {
+        "pins": "i2c",
+        "background": "green",
+        "color": "black"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led-abrigo",
+      "top": 73.2,
+      "left": 560.6,
+      "attrs": {
+        "color": "red",
+        "label": "Abrigo"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led-campera",
+      "top": 140.4,
+      "left": 560.6,
+      "attrs": {
+        "color": "orange",
+        "label": "Campera"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led-liviana",
+      "top": 207.6,
+      "left": 560.6,
+      "attrs": {
+        "color": "yellow",
+        "label": "Capa liviana"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led-remera",
+      "top": 274.8,
+      "left": 560.6,
+      "attrs": {
+        "color": "green",
+        "label": "Remera"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led-impermeable",
+      "top": 342,
+      "left": 560.6,
+      "attrs": {
+        "color": "blue",
+        "label": "Impermeable"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r-abrigo",
+      "top": 91.2,
+      "left": 470.4,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r-campera",
+      "top": 158.3,
+      "left": 470.4,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r-liviana",
+      "top": 225.5,
+      "left": 470.4,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r-remera",
+      "top": 292.7,
+      "left": 470.4,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r-impermeable",
+      "top": 359.9,
+      "left": 470.4,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn1",
+      "top": 204.2,
+      "left": 268.8,
+      "attrs": {
+        "color": "green",
+        "label": "Actualizar / Demo",
+        "key": "R",
+        "bounce": "1"
+      }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "pot1",
+      "top": 172.4,
+      "left": -115.4,
+      "attrs": {
+        "value": "512"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "title",
+      "top": -86.4,
+      "left": 48,
+      "attrs": {
+        "text": "Armario inteligente  ·  IoT  ·  Buenos Aires"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "txt-pot",
+      "top": 134.4,
+      "left": -134.4,
+      "attrs": {
+        "text": "Modo demo\n(temperatura 0-40 C)"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "txt-ganchos",
+      "top": 38.4,
+      "left": 470.4,
+      "attrs": {
+        "text": "Ganchos (un LED por prenda)"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "txt-ayuda",
+      "top": 288,
+      "left": 230.4,
+      "attrs": {
+        "text": "Corta: actualizar / lluvia\nLarga: modo demo"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "esp:TX0",
+      "$serialMonitor:RX",
+      "",
+      []
+    ],
+    [
+      "esp:RX0",
+      "$serialMonitor:TX",
+      "",
+      []
+    ],
+    [
+      "lcd1:VCC",
+      "esp:3V3",
+      "red",
+      [
+        "h-19.2",
+        "v19.2"
+      ]
+    ],
+    [
+      "lcd1:GND",
+      "esp:GND.1",
+      "black",
+      [
+        "h-28.8",
+        "v19.2"
+      ]
+    ],
+    [
+      "lcd1:SDA",
+      "esp:D21",
+      "green",
+      [
+        "h-38.4",
+        "v124.8"
+      ]
+    ],
+    [
+      "lcd1:SCL",
+      "esp:D22",
+      "green",
+      [
+        "h-48",
+        "v86.4"
+      ]
+    ],
+    [
+      "esp:D13",
+      "r-abrigo:1",
+      "red",
+      [
+        "h28.8"
+      ]
+    ],
+    [
+      "r-abrigo:2",
+      "led-abrigo:A",
+      "red",
+      [
+        "h18.8"
+      ]
+    ],
+    [
+      "led-abrigo:C",
+      "esp:GND.2",
+      "black",
+      [
+        "v19.2",
+        "h-220.8",
+        "v201.6"
+      ]
+    ],
+    [
+      "esp:D14",
+      "r-campera:1",
+      "orange",
+      [
+        "h38.4"
+      ]
+    ],
+    [
+      "r-campera:2",
+      "led-campera:A",
+      "orange",
+      [
+        "h18.8"
+      ]
+    ],
+    [
+      "led-campera:C",
+      "esp:GND.2",
+      "black",
+      [
+        "v19.2",
+        "h-220.8",
+        "v134.4"
+      ]
+    ],
+    [
+      "esp:D18",
+      "r-liviana:1",
+      "gold",
+      [
+        "h86.4",
+        "v57.6"
+      ]
+    ],
+    [
+      "r-liviana:2",
+      "led-liviana:A",
+      "gold",
+      [
+        "h18.8"
+      ]
+    ],
+    [
+      "led-liviana:C",
+      "esp:GND.2",
+      "black",
+      [
+        "v19.2",
+        "h-220.8",
+        "v67.2"
+      ]
+    ],
+    [
+      "esp:D19",
+      "r-remera:1",
+      "green",
+      [
+        "h76.8",
+        "v124.8"
+      ]
+    ],
+    [
+      "r-remera:2",
+      "led-remera:A",
+      "green",
+      [
+        "h18.8"
+      ]
+    ],
+    [
+      "led-remera:C",
+      "esp:GND.2",
+      "black",
+      [
+        "v19.2",
+        "h-220.8"
+      ]
+    ],
+    [
+      "esp:D23",
+      "r-impermeable:1",
+      "blue",
+      [
+        "h67.2",
+        "v201.6"
+      ]
+    ],
+    [
+      "r-impermeable:2",
+      "led-impermeable:A",
+      "blue",
+      [
+        "h18.8"
+      ]
+    ],
+    [
+      "led-impermeable:C",
+      "esp:GND.2",
+      "black",
+      [
+        "v19.2",
+        "h-220.8",
+        "v-67.2"
+      ]
+    ],
+    [
+      "btn1:1.l",
+      "esp:D27",
+      "green",
+      [
+        "h-19.2",
+        "v57.6"
+      ]
+    ],
+    [
+      "btn1:2.r",
+      "esp:GND.3",
+      "black",
+      [
+        "h19.2",
+        "v86.4"
+      ]
+    ],
+    [
+      "pot1:VCC",
+      "esp:3V3",
+      "red",
+      [
+        "v-67.2",
+        "h211.2"
+      ]
+    ],
+    [
+      "pot1:GND",
+      "esp:GND.1",
+      "black",
+      [
+        "v48",
+        "h211.2"
+      ]
+    ],
+    [
+      "pot1:SIG",
+      "esp:D34",
+      "violet",
+      [
+        "v19.2",
+        "h124.8"
+      ]
+    ]
+  ],
+  "dependencies": {}
+}

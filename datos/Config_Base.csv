@@ -1,0 +1,6 @@
+prenda,nombre,gpio,temp_min,temp_max,por_lluvia,playlist_url,playlist_nombre
+impermeable,Impermeable,23,,,si,https://open.spotify.com/playlist/37i9dQZF1DXbvABJXBIyiY,Rainy Day
+abrigo,Abrigo pesado,13,,12,no,https://open.spotify.com/playlist/37i9dQZF1DX4sWSpwq3LiO,Peaceful Piano
+campera,Campera,14,12,18,no,https://open.spotify.com/playlist/37i9dQZF1DX4WYpdgoIcn6,Chill Hits
+liviana,Capa liviana,18,18,24,no,https://open.spotify.com/playlist/37i9dQZF1DX3rxVfibe1L0,Mood Booster
+remera,Remera,19,24,,no,https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M,"Today's Top Hits"

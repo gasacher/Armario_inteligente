@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Armario inteligente · Gabriela Sacher</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <main class="puerta">
+    <header class="cabeza">
+      <p class="materia">Internet de las Cosas</p>
+      <h1>Armario inteligente</h1>
+      <p class="quien">Gabriela Sacher · Buenos Aires</p>
+      <p id="estado" class="estado" role="status">Conectando al broker…</p>
+    </header>
+
+    <section class="nota" aria-live="polite">
+      <p class="dato">
+        <span>Temperatura</span>
+        <strong id="temperatura">—</strong>
+      </p>
+      <p class="dato">
+        <span>Condición</span>
+        <strong id="clima">—</strong>
+      </p>
+      <p class="dato">
+        <span>Prenda</span>
+        <strong id="prenda">Sin dato todavía</strong>
+      </p>
+      <p class="dato">
+        <span>Gancho</span>
+        <strong id="gancho">Ninguno encendido</strong>
+      </p>
+    </section>
+
+    <section class="perchero" aria-label="Ganchos del armario">
+      <figure class="elegida" id="foto-elegida" hidden>
+        <img id="foto-prenda" alt="">
+      </figure>
+      <ul class="ganchos" id="ganchos">
+        <li data-prenda="abrigo" data-gpio="13" style="--color:#c23b2e">
+          <span class="lampara"></span>
+          <img src="images/abrigo.jpg" alt="Abrigo pesado">
+          <span class="etiqueta">Abrigo</span>
+          <span class="pin">13</span>
+        </li>
+        <li data-prenda="campera" data-gpio="14" style="--color:#e07a2f">
+          <span class="lampara"></span>
+          <img src="images/campera.jpg" alt="Campera">
+          <span class="etiqueta">Campera</span>
+          <span class="pin">14</span>
+        </li>
+        <li data-prenda="liviana" data-gpio="18" style="--color:#c9a227">
+          <span class="lampara"></span>
+          <img src="images/liviana.jpg" alt="Capa liviana">
+          <span class="etiqueta">Liviana</span>
+          <span class="pin">18</span>
+        </li>
+        <li data-prenda="remera" data-gpio="19" style="--color:#2f8f4e">
+          <span class="lampara"></span>
+          <img src="images/remera.jpg" alt="Remera">
+          <span class="etiqueta">Remera</span>
+          <span class="pin">19</span>
+        </li>
+        <li data-prenda="impermeable" data-gpio="23" style="--color:#2471c7">
+          <span class="lampara"></span>
+          <img src="images/impermeable.jpg" alt="Impermeable">
+          <span class="etiqueta">Impermeable</span>
+          <span class="pin">23</span>
+        </li>
+      </ul>
+    </section>
+
+    <section class="musica">
+      <h2 id="lista-nombre">La lista aparece con el comando</h2>
+      <p id="lista-ayuda" class="ayuda">Cada prenda tiene una playlist en la planilla.</p>
+      <iframe
+        id="spotify"
+        title="Lista de Spotify de la prenda"
+        hidden
+        width="100%"
+        height="352"
+        loading="lazy"
+        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+      ></iframe>
+    </section>
+
+    <section class="acciones">
+      <button type="button" id="btn-consulta" disabled>Pedir consulta</button>
+      <button type="button" id="btn-lluvia" class="lluvia" disabled>Marcar lluvia</button>
+      <p id="aviso" class="aviso"></p>
+      <p id="ultimo-evento" class="ultimo"></p>
+    </section>
+
+    <footer class="pie">
+      <p>Publica en <code>curso/comision/gabriela/eventos</code></p>
+      <p>Escucha <code>curso/comision/gabriela/comandos</code></p>
+    </footer>
+  </main>
+
+  <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

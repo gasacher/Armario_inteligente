@@ -1,0 +1,5 @@
+# Librerías del Library Manager de Arduino, una por línea.
+# Wokwi las instala solo al compilar.
+ArduinoJson
+LiquidCrystal I2C
+PubSubClient

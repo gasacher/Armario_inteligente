@@ -1,0 +1,319 @@
+{
+  "name": "Armario inteligente",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Armario inteligente\n\n1. Credencial MQTT en los dos nodos MQTT: host broker.hivemq.com, puerto 1883, sin usuario.\n2. Credencial Google Sheets en los dos nodos de planilla, con gabriela.sacher@gmail.com.\n3. Activá el flujo. El MQTT Trigger solo escucha si el flujo está activo.\n\nPlanilla: Armario inteligente · IoT · Gabriela Sacher",
+        "height": 220,
+        "width": 420
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "name": "Nota",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-40, -280]
+    },
+    {
+      "parameters": {
+        "topics": "curso/comision/gabriela/eventos",
+        "options": {
+          "jsonParse": true
+        }
+      },
+      "id": "a1b2c3d4-0002-4000-8000-000000000002",
+      "name": "MQTT eventos",
+      "type": "n8n-nodes-base.mqttTrigger",
+      "typeVersion": 1,
+      "position": [0, 80]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const item = $input.first().json;\nconst crudo = item.message ?? item.payload ?? item;\nlet evento = crudo;\nif (typeof crudo === 'string') {\n  evento = JSON.parse(crudo);\n}\nconst accion = String(evento.accion || 'consultar');\nconst modo = String(evento.modo || 'real');\nconst esDemo = modo === 'demo' || accion === 'lluvia' || accion === 'temperatura' || accion === 'modo';\nconst lluvia = evento.lluvia === true || evento.lluvia === 'true' || evento.lluvia === 'si' || evento.lluvia === 1 || evento.lluvia === '1';\nreturn [{\n  json: {\n    ev_alumno: evento.alumno || 'gabriela',\n    ev_accion: accion,\n    ev_origen: evento.origen || 'esp32',\n    ev_modo: esDemo ? 'demo' : 'real',\n    ev_es_demo: esDemo,\n    ev_temperatura: evento.temperatura ?? '',\n    ev_lluvia: lluvia\n  }\n}];"
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000003",
+      "name": "Preparar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [260, 80]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "es-demo",
+              "leftValue": "={{ $json.ev_es_demo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0004-4000-8000-000000000004",
+      "name": "Es demo",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [500, 80]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const ev = $input.first().json;\nconst temperatura = Number(ev.ev_temperatura);\nconst lluvia = Boolean(ev.ev_lluvia);\nreturn [{\n  json: {\n    ...ev,\n    temperatura: Number.isFinite(temperatura) ? temperatura : 20,\n    lluvia,\n    clima: lluvia ? 'Lluvia' : 'Demo'\n  }\n}];"
+      },
+      "id": "a1b2c3d4-0005-4000-8000-000000000005",
+      "name": "Clima demo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [760, -40]
+    },
+    {
+      "parameters": {
+        "url": "https://api.open-meteo.com/v1/forecast?latitude=-34.61&longitude=-58.38&current=temperature_2m,precipitation,weather_code&timezone=America%2FArgentina%2FBuenos_Aires",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0006-4000-8000-000000000006",
+      "name": "Open-Meteo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [760, 200]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const ev = $('Preparar').first().json;\nconst actual = $input.first().json.current || {};\nconst codigo = Number(actual.weather_code);\nconst prec = Number(actual.precipitation);\nconst lluvia = prec > 0.05 || (codigo >= 51 && codigo <= 67) || (codigo >= 80 && codigo <= 82) || codigo === 95 || codigo === 96 || codigo === 99;\nlet clima = 'Clima';\nif (lluvia) clima = 'Lluvia';\nelse if (codigo === 0) clima = 'Despejado';\nelse if (codigo === 1 || codigo === 2) clima = 'Parcialmente nublado';\nelse if (codigo === 3) clima = 'Nublado';\nelse if (codigo === 45 || codigo === 48) clima = 'Niebla';\nelse if (codigo >= 71 && codigo <= 77) clima = 'Nieve';\nreturn [{\n  json: {\n    ...ev,\n    temperatura: Number(actual.temperature_2m),\n    lluvia,\n    clima\n  }\n}];"
+      },
+      "id": "a1b2c3d4-0007-4000-8000-000000000007",
+      "name": "Clima real",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1000, 200]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "1k0Dl3d8FmwAq2Zrm7IEfkWfX7v5bg3jUtPq9kURHBl4",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Config_Base",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0008-4000-8000-000000000008",
+      "name": "Leer Config_Base",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [1240, 200]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0009-4000-8000-000000000009",
+      "name": "Juntar",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [1480, 40]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const filas = $input.all().map((item) => item.json);\nconst base = filas[0] || {};\nconst temperatura = Number(base.temperatura);\nconst lluvia = Boolean(base.lluvia);\nfunction vacio(valor) {\n  return valor === undefined || valor === null || valor === '';\n}\nfunction elegir() {\n  if (lluvia) {\n    return filas.find((fila) => String(fila.por_lluvia).toLowerCase() === 'si');\n  }\n  return filas.find((fila) => {\n    if (String(fila.por_lluvia).toLowerCase() === 'si') return false;\n    const minimo = vacio(fila.temp_min) ? null : Number(fila.temp_min);\n    const maximo = vacio(fila.temp_max) ? null : Number(fila.temp_max);\n    const cumpleMin = minimo === null || Number.isNaN(minimo) || temperatura >= minimo;\n    const cumpleMax = maximo === null || Number.isNaN(maximo) || temperatura < maximo;\n    return cumpleMin && cumpleMax;\n  });\n}\nconst prenda = elegir();\nif (!prenda) {\n  throw new Error('Ninguna fila de Config_Base coincide con el clima.');\n}\nconst fecha = new Date().toLocaleString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' });\nreturn [{\n  json: {\n    fecha,\n    alumno: base.ev_alumno || 'gabriela',\n    accion: base.ev_accion || 'consultar',\n    origen: base.ev_origen || 'esp32',\n    modo: base.ev_modo || 'real',\n    temperatura: Number.isFinite(temperatura) ? Number(temperatura.toFixed(1)) : '',\n    lluvia: lluvia ? 'si' : 'no',\n    clima: base.clima || '',\n    prenda: prenda.prenda,\n    nombre: prenda.nombre,\n    gpio: Number(prenda.gpio),\n    led: prenda.prenda,\n    playlist_nombre: prenda.playlist_nombre,\n    playlist_url: prenda.playlist_url\n  }\n}];"
+      },
+      "id": "a1b2c3d4-0010-4000-8000-000000000010",
+      "name": "Elegir prenda",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1720, 40]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1k0Dl3d8FmwAq2Zrm7IEfkWfX7v5bg3jUtPq9kURHBl4",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Historial_Logs",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": []
+        },
+        "options": {
+          "handlingExtraData": "ignore"
+        }
+      },
+      "id": "a1b2c3d4-0011-4000-8000-000000000011",
+      "name": "Guardar log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [1960, -40]
+    },
+    {
+      "parameters": {
+        "topic": "curso/comision/gabriela/comandos",
+        "message": "={{ JSON.stringify({ gpio: $json.gpio, led: $json.led, prenda: $json.prenda, nombre: $json.nombre, modo: $json.modo, temperatura: $json.temperatura, lluvia: $json.lluvia === 'si', clima: $json.clima, playlist_nombre: $json.playlist_nombre, playlist_url: $json.playlist_url }) }}",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0012-4000-8000-000000000012",
+      "name": "MQTT comando",
+      "type": "n8n-nodes-base.mqtt",
+      "typeVersion": 1,
+      "position": [1960, 140]
+    }
+  ],
+  "connections": {
+    "MQTT eventos": {
+      "main": [
+        [
+          {
+            "node": "Preparar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar": {
+      "main": [
+        [
+          {
+            "node": "Es demo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Es demo": {
+      "main": [
+        [
+          {
+            "node": "Clima demo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Open-Meteo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Open-Meteo": {
+      "main": [
+        [
+          {
+            "node": "Clima real",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clima demo": {
+      "main": [
+        [
+          {
+            "node": "Leer Config_Base",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Juntar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clima real": {
+      "main": [
+        [
+          {
+            "node": "Leer Config_Base",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Juntar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer Config_Base": {
+      "main": [
+        [
+          {
+            "node": "Juntar",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Juntar": {
+      "main": [
+        [
+          {
+            "node": "Elegir prenda",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Elegir prenda": {
+      "main": [
+        [
+          {
+            "node": "Guardar log",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "MQTT comando",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
